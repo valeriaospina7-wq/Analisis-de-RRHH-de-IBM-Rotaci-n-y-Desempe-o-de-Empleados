@@ -7,8 +7,11 @@ import seaborn as sns
 st.set_page_config(page_title='EDA Dashboard', layout='wide')
 st.title('Análisis de RRHH de IBM: Rotación y Desempeño de Empleados')
 # Carga de datos
+@st.cache_data
+def cargar_datos():
+    return pd.read_csv("WA_Fn-UseC_-HR-Employee-Attrition.csv")
 
-df.pd.read_csv("WA_Fn-UseC_-HR-Employee-Attrition.csv")
+df = cargar_datos()
 
 # Sidebar - Filtros (con la sangría correcta de 4 espacios)
 with st.sidebar:
