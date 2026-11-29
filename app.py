@@ -7,10 +7,8 @@ import seaborn as sns
 st.set_page_config(page_title='EDA Dashboard', layout='wide')
 st.title('Análisis de RRHH de IBM: Rotación y Desempeño de Empleados')
 # Carga de datos
-@st.cache_data
-def cargar_datos():
-    ruta = r'C:\Users\DESKTOP\Desktop\ESPECIALIZACIÓN\PROGRAMACIÓN PARA EL ANÁLISIS DE DATOS\Tarea 3 - Componente práctico - Práctica simulada\WA_Fn-UseC_-HR-Employee-Attrition.csv'
-    return pd.read_csv(ruta)
+
+pd.read_csv("WA_Fn-UseC_-HR-Employee-Attrition.csv")
 
 df = cargar_datos()
 
