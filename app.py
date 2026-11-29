@@ -10,9 +10,6 @@ st.title('Análisis de RRHH de IBM: Rotación y Desempeño de Empleados')
 
 pd.read_csv("WA_Fn-UseC_-HR-Employee-Attrition.csv")
 
-df = cargar_datos()
-
-
 # Sidebar - Filtros (con la sangría correcta de 4 espacios)
 with st.sidebar:
     st.header('Filtros')
