@@ -16,9 +16,7 @@ def cargar_datos():
 
 df = cargar_datos()
 
-# ==========================================
 # SIDEBAR: Filtros interactivos
-# ==========================================
 with st.sidebar:
     st.header('Filtros del Análisis')
     
@@ -26,8 +24,7 @@ with st.sidebar:
     departamentos = st.multiselect(
         'Selecciona Departamento(s):',
         options=df['Department'].unique(),
-        default=df['Department'].unique()
-    )
+        default=df['Department'].unique())
     
     # Filtro numérico (Edad)
     edad_min = int(df['Age'].min())
@@ -36,24 +33,20 @@ with st.sidebar:
         'Rango de Edad (años):',
         min_value=edad_min,
         max_value=edad_max,
-        value=(edad_min, edad_max)
-    )
+        value=(edad_min, edad_max))
 
 # Aplicar filtros al DataFrame
 df_filtrado = df[
     (df['Department'].isin(departamentos)) &
     (df['Age'] >= rango_edad[0]) &
-    (df['Age'] <= rango_edad[1])
-]
+    (df['Age'] <= rango_edad[1])]
 
 # Validar que existan datos con los filtros seleccionados
 if df_filtrado.empty:
     st.warning('No hay empleados que coincidan con los filtros seleccionados. Por favor, amplía tu selección.')
     st.stop()
 
-# ==========================================
 # SECCIÓN 1: Exploración de datos
-# ==========================================
 st.header('1. Exploración de datos')
 
 # Métricas clave (Conteo, Media, Desviación Estándar y Tasa de Rotación)
@@ -70,9 +63,8 @@ with st.expander('Ver tabla de datos filtrados', expanded=True):
 
 st.divider()
 
-# ==========================================
-# SECCIÓN 2: Visualizaciones (3 gráficos)
-# ==========================================
+# SECCIÓN 2: Visualizaciones 
+
 st.header('2. Visualizaciones')
 
 graf_col1, graf_col2 = st.columns(2)
@@ -106,9 +98,8 @@ st.pyplot(fig3)
 
 st.divider()
 
-# ==========================================
+
 # SECCIÓN 3: Validación estadística
-# ==========================================
 st.header('3. Validación estadística')
 
 tab1, tab2 = st.tabs(['Prueba t-test (Ingresos vs. Rotación)', 'Prueba Chi-Cuadrado (Horas Extra vs. Rotación)'])
@@ -148,14 +139,11 @@ with tab2:
         chi2, p_val_chi, _, _ = stats.chi2_contingency(tabla_contingencia)
         
         if p_val_chi < 0.05:
-            st.success(
-                f"**Conclusión en lenguaje claro:** Sí existe una relación directa entre hacer horas extra y renunciar "
+            st.success(f"**Conclusión:** Sí existe una relación directa entre hacer horas extra y renunciar "
                 f"(valor p = {p_val_chi:.4f}). La proporción de empleados que abandonan la compañía es mucho mayor "
-                f"entre quienes trabajan tiempo adicional que entre quienes cumplen su horario regular."
-            )
+                f"entre quienes trabajan tiempo adicional que entre quienes cumplen su horario regular.")
         else:
-            st.info(
-                f"**Conclusión en lenguaje claro:** En el segmento seleccionado, trabajar horas extra no muestra "
+            st.info(f"**Conclusión:** En el segmento seleccionado, trabajar horas extra no muestra "
                 f"una relación determinante con la rotación de personal (valor p = {p_val_chi:.4f})."
             )
     else:
