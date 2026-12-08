@@ -33,8 +33,7 @@ if df is None:
 # 3. Encabezado narrativo para audiencia no técnica
 st.title("📊 Análisis de RRHH: Rotación y Desempeño de Empleados")
 st.markdown(
-    "Dashboard interactivo para explorar los factores asociados a la rotación de personal y compensación
-    cómo el **salario**, las **horas extra** y el **departamento** influyen en la retención de talento."
+    "Dashboard interactivo para explorar los factores asociados a la rotación de personal y compensación cómo el **salario**, las **horas extra** y el **departamento** influyen en la retención de talento."
 )
 st.divider()
 
