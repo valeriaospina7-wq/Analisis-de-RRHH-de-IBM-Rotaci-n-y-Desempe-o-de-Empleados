@@ -103,4 +103,3 @@ ingreso_activos = df_filtrado[df_filtrado["Attrition"] == "No"][
 st.info(
     f"💡 **Hallazgo clave:** En **{categoria}**, los empleados que deciden irse ganan en promedio **${ingreso_rotacion:,.0f}**, frente a **${ingreso_activos:,.0f}** de quienes permanecen."
 )
-
