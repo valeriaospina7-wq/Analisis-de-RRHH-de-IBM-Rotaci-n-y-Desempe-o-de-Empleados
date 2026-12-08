@@ -1,25 +1,20 @@
 import matplotlib.pyplot as plt
-import pandas as pd
 import seaborn as sns
+import pandas as pd
 import streamlit as st
 
-# Configuración de la página
-st.set_page_config(page_title='EDA Dashboard', layout='wide')
-st.title('Análisis de RRHH de IBM: Rotación y Desempeño de Empleados')
-st.markdown(
-    'Explora cómo los ingresos mensuales y el departamento se relacionan con la rotación de personal.'
+# 1. Configuración inicial (siempre primero)
+st.set_page_config(
+    page_title="EDA Dashboard - RRHH", page_icon="📊", layout="wide"
 )
-st.divider()
 
 
-# Carga de datos con manejo de errores (Buenas prácticas)
+# 2. Carga de datos con ruta relativa y manejo de errores
 @st.cache_data
 def cargar_datos():
-    ruta = r'C:\Users\DESKTOP\Desktop\ESPECIALIZACIÓN\PROGRAMACIÓN PARA EL ANÁLISIS DE DATOS\Tarea 3 - Componente práctico - Práctica simulada\WA_Fn-UseC_-HR-Employee-Attrition.csv'
     try:
-        df = pd.read_csv(ruta)
-        # Pre-cálculo para evitar operaciones repetidas
-        df['Rotacion_Num'] = (df['Attrition'] == 'Yes').astype(int)
+        df = pd.read_csv("WA_Fn-UseC_-HR-Employee-Attrition.csv")
+        df["Rotacion_Num"] = (df["Attrition"] == "Yes").astype(int)
         return df
     except FileNotFoundError:
         return None
@@ -29,49 +24,82 @@ df = cargar_datos()
 
 if df is None:
     st.error(
-        '⚠️ No se encontró el archivo CSV en la ruta especificada. Verifica el nombre o ubicación del archivo.'
+        "❌ No se encontró el archivo CSV. Asegúrate de colocarlo en la misma carpeta que este script."
     )
     st.stop()
 
-# Sidebar - Filtros con opción "Todos" (Mejora UX)
-with st.sidebar:
-    st.header('Filtros')
-    opciones_depto = ['Todos'] + list(df['Department'].unique())
-    categoria = st.selectbox('Selecciona Departamento:', opciones_depto)
+# 3. Encabezado narrativo para audiencia no técnica
+st.title("📊 Análisis de RRHH: Rotación y Desempeño de Empleados")
+st.markdown(
+    "Utiliza los filtros del panel izquierdo para explorar cómo el **salario** y el **departamento** influyen en la retención de talento."
+)
+st.divider()
 
-# Filtrado de datos
-if categoria == 'Todos':
+# 4. Sidebar con opción "Todos" para mejor UX
+with st.sidebar:
+    st.header("🔍 Filtros de Búsqueda")
+    opciones_depto = ["Todos"] + list(df["Department"].unique())
+    categoria = st.selectbox("Selecciona Departamento:", opciones_depto)
+
+# Aplicar filtro
+if categoria == "Todos":
     df_filtrado = df
 else:
-    df_filtrado = df[df['Department'] == categoria]
+    df_filtrado = df[df["Department"] == categoria]
 
-# Métricas (Se mantienen tus etiquetas originales)
+# Validación de datos vacíos
+if df_filtrado.empty:
+    st.warning("⚠️ No hay empleados que coincidan con los filtros seleccionados.")
+    st.stop()
+
+# 5. Métricas con lenguaje de negocio
 col1, col2, col3 = st.columns(3)
-col1.metric('Registros', len(df_filtrado))
-col2.metric('Ingreso Promedio', f"${df_filtrado['MonthlyIncome'].mean():,.0f}")
-tasa_rotacion = df_filtrado['Rotacion_Num'].mean() * 100
-col3.metric('Tasa de Rotación', f'{tasa_rotacion:.1f}%')
+col1.metric("Total de Empleados", f"{len(df_filtrado):,}")
+col2.metric(
+    "Ingreso Mensual Promedio", f"${df_filtrado['MonthlyIncome'].mean():,.0f}"
+)
+
+tasa_rotacion = df_filtrado["Rotacion_Num"].mean() * 100
+tasa_global = df["Rotacion_Num"].mean() * 100
+diferencia = tasa_rotacion - tasa_global
+
+col3.metric(
+    "Tasa de Rotación",
+    f"{tasa_rotacion:.1f}%",
+    delta=f"{diferencia:+.1f}% vs. promedio empresa"
+    if categoria != "Todos"
+    else None,
+    delta_color="inverse",  # Rojo si sube la rotación, verde si baja
+)
 
 st.divider()
 
-# Visualización cruzando Ingresos Mensuales y Rotación (Mejora UX + Eficiencia de memoria)
-st.subheader(
-    f'Distribución de Ingresos Mensuales y Rotación - {categoria}'
-)
-fig, ax = plt.subplots(figsize=(8, 4))
-
+# 6. Visualización con contexto (cruzando con Attrition) y cierre de figura
+st.subheader(f"Distribución de Ingresos por Estado de Rotación ({categoria})")
+fig, ax = plt.subplots(figsize=(9, 4))
 sns.histplot(
     data=df_filtrado,
-    x='MonthlyIncome',
-    hue='Attrition',
+    x="MonthlyIncome",
+    hue="Attrition",
     kde=True,
-    palette={'Yes': '#E74C3C', 'No': '#3498DB'},
+    palette={"Yes": "#E74C3C", "No": "#2ECC71"},
     ax=ax,
 )
-
-ax.set_xlabel('Ingreso Mensual ($)')
-ax.set_ylabel('Frecuencia')
-ax.legend(title='Rotación (Attrition)', labels=['Sí', 'No'])
+ax.set_xlabel("Ingreso Mensual ($ USD)")
+ax.set_ylabel("Cantidad de Empleados")
+ax.legend(title="¿Dejó la empresa?", labels=["Sí (Rotación)", "No (Activo)"])
 
 st.pyplot(fig)
-plt.close(fig)  # Cierre de figura para evitar fugas de memoria
+plt.close(fig)  # Buena práctica para liberar memoria
+
+# 7. Conclusión automática para directivos
+ingreso_rotacion = df_filtrado[df_filtrado["Attrition"] == "Yes"][
+    "MonthlyIncome"
+].mean()
+ingreso_activos = df_filtrado[df_filtrado["Attrition"] == "No"][
+    "MonthlyIncome"
+].mean()
+
+st.info(
+    f"💡 **Hallazgo clave:** En **{categoria}**, los empleados que deciden irse ganan en promedio **${ingreso_rotacion:,.0f}**, frente a **${ingreso_activos:,.0f}** de quienes permanecen."
+)
