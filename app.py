@@ -103,3 +103,6 @@ ingreso_activos = df_filtrado[df_filtrado["Attrition"] == "No"][
 st.info(
     f"💡 **Hallazgo clave:** En **{categoria}**, los empleados que deciden irse ganan en promedio **${ingreso_rotacion:,.0f}**, frente a **${ingreso_activos:,.0f}** de quienes permanecen."
 )
+ Hallazgo Clave: El salario influye, pero no es el único factor
+• ¿Qué muestran los datos? Existe una relación inversa moderada-baja entre el Ingreso Mensual y la Rotación (-0.16). Esto indica que, aunque quienes ganan menos tienden a irse un poco más, el salario por sí solo no explica todas las renuncias.
+• Acción recomendada: Revisar los sueldos de los cargos operativos más bajos, pero complementar esta medida con mejoras en clima laboral y carga de horas extra.
